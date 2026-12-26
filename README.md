@@ -2,7 +2,15 @@
 
 [Moeka](https://moeka.app) packed for [onelf](https://github.com/QaidVoid/onelf)
 packages: the local-first Markdown editor as one file per architecture,
-instead of a zip archive to extract and `cd` into.
+instead of a zip archive to extract and `cd` into. The application is
+upstream's and its [README](https://github.com/MoekaProject/moeka)
+describes it; this repository only repacks it.
+
+| | |
+|---|---|
+| Description | A local-first Markdown editor with live rendering, workspaces, and native desktop tools |
+| Upstream | <https://github.com/MoekaProject/moeka> |
+| License | GPL-3.0-or-later |
 
 ## What is different from upstream's archive
 
