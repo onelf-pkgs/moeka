@@ -47,11 +47,11 @@ aarch64 = "1d465b05711c8778c1b7a97808a4df4fa7d43d724dd018c8ac67aead6de14b6f"
 [sources.lvp-x86_64]
 version = "26.3.3-2"
 url = "https://github.com/onelf-pkgs/mesa/releases/download/v{version}/lvp-x86_64.tar.zst"
-sha256 = "baafa731bb09305a3b1bb7f2552f8a12bd131826694daa673471180d92c55fbc"
+sha256 = "01f1d48f2dc75f3c7c9512f0fd9b6812181826c45a47b34e40b71c51938d767b"
 upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
 
 [sources.lvp-aarch64]
 version = "26.3.3-2"
 url = "https://github.com/onelf-pkgs/mesa/releases/download/v{version}/lvp-aarch64.tar.zst"
-sha256 = "PENDING"
+sha256 = "6ad8468792ce407b65ae92c1fbb533356ddb371934fbb095cde42313bca41a09"
 upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
