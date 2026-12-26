@@ -34,6 +34,11 @@ sets = []
 [bundle]
 strip = true
 
+# The bundled lavapipe ICD joins the host's drivers last, so a real
+# GPU still wins and the software driver is only the fallback.
+[env]
+VK_ADD_DRIVER_FILES = "${ONELF_DIR}/share/vulkan-lvp/lvp_icd.json"
+
 [compression]
 level = 22
 payload = "stipple"

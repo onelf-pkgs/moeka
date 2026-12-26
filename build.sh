@@ -53,6 +53,20 @@ if [ -z "$gl_blake3" ]; then
     exit 1
 fi
 
+# lavapipe and the minimal LLVM it links, from the Mesa repository's
+# lvp tarball: the software Vulkan fallback for hosts with no GPU
+# stack at all.
+lvp_source="sources.lvp-$arch"
+lvp_version=$(toml "$lvp_source" version)
+lvp_url=$(toml "$lvp_source" url | sed "s/{version}/$lvp_version/")
+lvp_file="build/src/lvp-$arch.tar.zst"
+if [ ! -f "$lvp_file" ]; then
+    mkdir -p build/src
+    curl -fL --retry 3 -o "$lvp_file.part" "$lvp_url"
+    mv "$lvp_file.part" "$lvp_file"
+fi
+echo "$(toml "$lvp_source" sha256)  $lvp_file" | sha256sum -c - > /dev/null
+
 # The runtime installs only a strictly newer revision, so a client is
 # never rolled back: 0.1.43 release 1 is 1001004001. awk reads
 # zero-padded parts as decimal.
@@ -73,7 +87,7 @@ fi
 
 xbps-install -Syu xbps > /dev/null
 xbps-install -Syu > /dev/null
-xbps-install -y curl unzip xkeyboard-config > /dev/null
+xbps-install -y curl unzip xkeyboard-config tar zstd > /dev/null
 
 work=$PWD/build/work
 tree=$work/moeka
@@ -116,6 +130,19 @@ cat > "$tree/moeka-x11" <<'EOF'
 MOEKA_FORCE_X11=1 exec "$(dirname "$0")/Moeka" "$@"
 EOF
 chmod +x "$tree/moeka-x11"
+
+# lavapipe and the minimal LLVM it links become the software Vulkan
+# fallback. Its libraries join lib/, where the bundle's library search
+# path already looks; its ICD manifest goes outside share/vulkan/icd.d
+# on purpose: there onelf-rt would treat it as a packaged driver and
+# reorder the host's ICDs, while [env] names it through
+# VK_ADD_DRIVER_FILES, which the loader appends last.
+lvp_dir=$work/lvp
+mkdir -p "$lvp_dir"
+tar --zstd -xf "$lvp_file" -C "$lvp_dir"
+cp -a "$lvp_dir/lib/." "$tree/lib/"
+mkdir -p "$tree/share/vulkan-lvp"
+cp "$lvp_dir/share/vulkan/icd.d/lvp_icd.json" "$tree/share/vulkan-lvp/lvp_icd.json"
 
 for f in "$tree/Moeka" "$tree/lib/libxcb.so.1" \
     "$tree/lib/libxkbcommon-x11.so.0" "$tree/.onelf/icons/default.png"; do

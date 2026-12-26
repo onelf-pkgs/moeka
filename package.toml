@@ -39,3 +39,19 @@ upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
 [gl-build.blake3]
 x86_64 = "4fbae6ef59ed4297fdc55f52f2903a87bf558b9761f3d52f65b0e366af3f86a9"
 aarch64 = "1d465b05711c8778c1b7a97808a4df4fa7d43d724dd018c8ac67aead6de14b6f"
+
+# lavapipe and the minimal LLVM it links, bundled as the software
+# Vulkan fallback for hosts with no GPU stack at all. One source per
+# architecture, like the upstream archives; the control repository
+# follows the Mesa releases that carry them.
+[sources.lvp-x86_64]
+version = "26.3.3-2"
+url = "https://github.com/onelf-pkgs/mesa/releases/download/v{version}/lvp-x86_64.tar.zst"
+sha256 = "baafa731bb09305a3b1bb7f2552f8a12bd131826694daa673471180d92c55fbc"
+upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
+
+[sources.lvp-aarch64]
+version = "26.3.3-2"
+url = "https://github.com/onelf-pkgs/mesa/releases/download/v{version}/lvp-aarch64.tar.zst"
+sha256 = "PENDING"
+upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }

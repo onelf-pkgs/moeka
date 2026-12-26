@@ -19,6 +19,7 @@ onelf verify "$packed"
 # links, the keymap data, the licenses and the desktop integration.
 paths=$(onelf list "$packed" | awk '{print $NF}')
 for path in Moeka moeka-x11 lib/libxcb.so.1 lib/libxkbcommon-x11.so.0 \
+    lib/libvulkan_lvp.so lib/libLLVM.so. share/vulkan-lvp/lvp_icd.json \
     share/X11/xkb/rules/evdev LICENSE .onelf/desktop/moeka.desktop \
     .onelf/icons/default.png; do
     case $paths in

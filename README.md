@@ -32,6 +32,11 @@ describes it; this repository only repacks it.
 - **GL and Vulkan drivers come from the [mesa](https://github.com/onelf-pkgs/mesa)
   gl-vulkan build** on hosts without a usable stack, fetched at launch
   and verified against the pinned BLAKE3.
+- **A software Vulkan fallback is bundled.** Mesa's lavapipe with the
+  org's minimal LLVM joins `lib/`, and its ICD manifest is named
+  through `VK_ADD_DRIVER_FILES`, so the loader appends it after the
+  host's drivers: a real GPU still wins, and a GPU-less VM gets a
+  device anyway.
 - **A menu entry with upstream's icon**, opening `moeka` and offering
   the X11 action.
 - **It updates itself.** The bundle fetches the latest release's asset
@@ -40,9 +45,11 @@ describes it; this repository only repacks it.
 
 ## Troubleshooting
 
-Moeka is a GPUI application: Vulkan is the only renderer, so a host
-needs a Vulkan device — a GPU driver, or a software one such as Mesa's
-lavapipe (`mesa-vulkan-lvp` on Alpine). When several Vulkan devices are
+Moeka is a GPUI application: Vulkan is the only renderer. The bundle
+carries lavapipe as a fallback, so even a GPU-less host gets a device;
+a host with its own drivers — including a software ICD it installed —
+keeps them, since the bundled one enumerates last. When several Vulkan
+devices are
 visible and the wrong one is picked, `ZED_DEVICE_ID=0x<device id>`
 forces GPUI's device selection; upstream's `ZED_HEADLESS=1` selects the
 headless platform, which cannot open windows.
