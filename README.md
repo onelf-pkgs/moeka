@@ -1,0 +1,41 @@
+# moeka
+
+[Moeka](https://moeka.app) packed for [onelf](https://github.com/QaidVoid/onelf)
+packages: the local-first Markdown editor as one file per architecture,
+instead of a zip archive to extract and `cd` into.
+
+## What is different from upstream's archive
+
+- **One file, two commands.** `moeka` is the editor; `moeka-x11` is
+  upstream's "Open with X11 system decorations" launcher, which the
+  desktop entry offers as an action. A symlink named for the command,
+  or `ONELF_ENTRYPOINT`, picks one.
+- **No compilation.** Upstream ships the built binary in its Linux
+  archives; what upstream releases is what this carries, checked
+  against the SHA-256 in `package.toml`.
+- **The XCB/XKB libraries stay bundled.** The binary links only
+  `libxcb`, `libxkbcommon` and `libxkbcommon-x11`, which upstream
+  ships in `lib/` with an `$ORIGIN/lib` RUNPATH; the archive's layout
+  carries over unchanged.
+- **Wayland, Vulkan, fontconfig and WebKitGTK stay the host's.** The
+  binary reaches them through dlopen: Wayland and Vulkan for
+  rendering, fontconfig for text, and `libwebkit2gtk-4.1` (or 4.0)
+  only for PDF/PNG export, which reports an error when missing.
+- **GL and Vulkan drivers come from the [mesa](https://github.com/onelf-pkgs/mesa)
+  gl-vulkan build** on hosts without a usable stack, fetched at launch
+  and verified against the pinned BLAKE3.
+- **A menu entry with upstream's icon**, opening `moeka` and offering
+  the X11 action.
+- **It updates itself.** The bundle fetches the latest release's asset
+  for its architecture, downloading only what changed, and accepts only
+  updates signed with the key in `update.pub`.
+
+## Building
+
+```sh
+podman run --rm -v "$PWD:/src" -v "$(command -v onelf):/usr/local/bin/onelf:ro" -w /src \
+  ghcr.io/void-linux/void-glibc:latest sh build.sh
+```
+
+`test.sh` verifies the packed file, its contents and its desktop
+entry in the same container.

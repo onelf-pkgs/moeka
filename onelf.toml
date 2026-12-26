@@ -1,0 +1,45 @@
+# The onelf recipe for the assembled tree: build.sh copies this into
+# the tree root and exports what the ${...} placeholders name, which
+# onelf expands when it loads the recipe. Nothing here names this
+# machine or this architecture.
+#
+# Moeka is a GPUI application: it links only the XCB/XKB libraries
+# upstream bundles in lib/, and reaches Wayland, Vulkan, fontconfig and
+# the optional WebKitGTK export backend through dlopen, so the host
+# provides them. On hosts without a usable GL or Vulkan stack the
+# pinned gl-vulkan build is fetched at launch instead.
+[package]
+name = "moeka"
+command = "Moeka"
+version = "${MOEKA_VERSION}"
+description = "A local-first Markdown editor with live rendering, workspaces, and native desktop tools"
+license = "GPL-3.0-or-later"
+homepage = "https://moeka.app"
+working-dir = "inherit"
+exclude = ["onelf.toml"]
+
+[[entrypoint]]
+name = "moeka"
+path = "Moeka"
+default = true
+sets = []
+
+# Upstream's "Open with X11 system decorations" launcher: GNOME/KDE draw
+# the window through XWayland instead of the client's own decorations.
+[[entrypoint]]
+name = "moeka-x11"
+path = "moeka-x11"
+sets = []
+
+[bundle]
+strip = true
+
+[compression]
+level = 22
+payload = "stipple"
+
+# GL and Vulkan for hosts whose own stack is missing or unusable,
+# fetched and verified at launch.
+[sysroot]
+platform-url = "${GL_URL}"
+platform-hash = "${GL_BLAKE3}"
