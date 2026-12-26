@@ -8,6 +8,10 @@ cd "$(dirname "$0")"
 
 arch=$(uname -m)
 
+xbps-install -Syu xbps > /dev/null
+xbps-install -Syu > /dev/null
+xbps-install -y file > /dev/null
+
 packed=dist/moeka-$arch.onelf
 onelf verify "$packed"
 
