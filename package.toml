@@ -9,7 +9,7 @@
 # hand when the recipe changes and the sources do not. Releases are
 # tagged v<moeka version>-<release>.
 name = "moeka"
-release = 3
+release = 4
 arches = ["x86_64", "aarch64"]
 self-update = true
 
@@ -32,7 +32,7 @@ upstream = { github = "MoekaProject/moeka", tag = "^v([0-9.]+)$" }
 # stack is missing, from the org's LLVM-free Mesa. The control
 # repository moves it to each new Mesa release and raises `release`.
 [gl-build]
-version = "26.3.3-1"
+version = "26.3.3-3"
 url = "https://github.com/onelf-pkgs/mesa/releases/download/v{version}/gl-vulkan-{arch}.onelf"
 upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
 
