@@ -9,7 +9,7 @@
 # hand when the recipe changes and the sources do not. Releases are
 # tagged v<moeka version>-<release>.
 name = "moeka"
-release = 2
+release = 3
 arches = ["x86_64", "aarch64"]
 self-update = true
 
@@ -45,13 +45,13 @@ aarch64 = "1d465b05711c8778c1b7a97808a4df4fa7d43d724dd018c8ac67aead6de14b6f"
 # architecture, like the upstream archives; the control repository
 # follows the Mesa releases that carry them.
 [sources.lvp-x86_64]
-version = "26.3.3-2"
+version = "26.3.3-3"
 url = "https://github.com/onelf-pkgs/mesa/releases/download/v{version}/lvp-x86_64.tar.zst"
-sha256 = "01f1d48f2dc75f3c7c9512f0fd9b6812181826c45a47b34e40b71c51938d767b"
+sha256 = "a4d792b4ff69e4389913a441cddc66d7583dc304d6b6f679b2fc63cc63820be2"
 upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
 
 [sources.lvp-aarch64]
-version = "26.3.3-2"
+version = "26.3.3-3"
 url = "https://github.com/onelf-pkgs/mesa/releases/download/v{version}/lvp-aarch64.tar.zst"
-sha256 = "6ad8468792ce407b65ae92c1fbb533356ddb371934fbb095cde42313bca41a09"
+sha256 = "2eeffd06ac69b7acedd6169ced647d0a6168199b350bb9618453421d219b1dc4"
 upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
