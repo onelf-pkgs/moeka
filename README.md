@@ -38,6 +38,15 @@ describes it; this repository only repacks it.
   for its architecture, downloading only what changed, and accepts only
   updates signed with the key in `update.pub`.
 
+## Troubleshooting
+
+Moeka is a GPUI application: Vulkan is the only renderer, so a host
+needs a Vulkan device — a GPU driver, or a software one such as Mesa's
+lavapipe (`mesa-vulkan-lvp` on Alpine). When several Vulkan devices are
+visible and the wrong one is picked, `ZED_DEVICE_ID=0x<device id>`
+forces GPUI's device selection; upstream's `ZED_HEADLESS=1` selects the
+headless platform, which cannot open windows.
+
 ## Building
 
 ```sh
