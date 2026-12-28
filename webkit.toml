@@ -1,0 +1,113 @@
+# Runtime rule for the shared webkit set, for entrypoints that select
+# it (Moeka's moeka-webkit variants, for PDF and PNG export).
+#
+# WebKitGTK is not one library: libwebkit2gtk-4.1 spawns the
+# WebKitWebProcess/WebKitNetworkProcess/WebKitGPUProcess helpers and
+# loads the injected bundle, all reached through WEBKIT_EXEC_PATH and
+# WEBKIT_INJECTED_BUNDLE_PATH. The set's build makes those variables
+# work in a release build, and this rule wires them.
+#
+# The helpers are the reason this is a rule and not just [env]: they
+# are separate executables, and a set cannot carry a loader, since glibc
+# stays with the package that uses the set. So the rule prepares the
+# webkit2gtk-4.1 directory out of the set into the application's own
+# .onelf-prepared subtree, where the packer's bootstrap pass rewrites
+# each helper's interpreter to the application's bundled loader and
+# the launch's library links make the set's libraries resolvable.
+# The directories the variables name are the prepared copies, through
+# the bound record a selected webkit pin carries.
+schema = 1
+id = "webkit"
+
+# Moeka dlopens libwebkit2gtk-4.1 only when an export asks for it, so
+# no WebKit soname ever reaches the bundler. The trigger names a
+# soname every Moeka build carries, the lavapipe fallback's libLLVM,
+# only so this rule's resources activate; nothing at launch depends on
+# it.
+[[triggers]]
+soname-prefix = "libLLVM.so"
+
+# The helper executables and the injected bundle, kept together the
+# way the WebKitGTK install lays them out. The whole directory is
+# small; the libraries stay in the set.
+[[resources.data]]
+id = "runtime-dir"
+kind = "directory"
+destination = "lib/webkit2gtk-4.1"
+requirement = "optional"
+candidates = [
+  { base = "library-dir", path = "webkit2gtk-4.1" },
+]
+
+[[resources.helpers]]
+id = "web-process"
+group = "runtime-dir"
+kind = "file"
+destination = "lib/webkit2gtk-4.1/WebKitWebProcess"
+requirement = "optional"
+candidates = [
+  { base = "library-dir", path = "webkit2gtk-4.1/WebKitWebProcess" },
+]
+
+[[resources.helpers]]
+id = "network-process"
+group = "runtime-dir"
+kind = "file"
+destination = "lib/webkit2gtk-4.1/WebKitNetworkProcess"
+requirement = "optional"
+candidates = [
+  { base = "library-dir", path = "webkit2gtk-4.1/WebKitNetworkProcess" },
+]
+
+[[resources.helpers]]
+id = "gpu-process"
+group = "runtime-dir"
+kind = "file"
+destination = "lib/webkit2gtk-4.1/WebKitGPUProcess"
+requirement = "optional"
+candidates = [
+  { base = "library-dir", path = "webkit2gtk-4.1/WebKitGPUProcess" },
+]
+
+# WEBKIT_EXEC_PATH names the directory the helpers live in;
+# WEBKIT_INJECTED_BUNDLE_PATH the one holding the injected bundle.
+# Both evaluate against the prepared subtree of a selected webkit pin.
+# The file candidates name each helper's destination so the resources
+# above are prepared at all; being files they never satisfy the
+# directory kind at launch, so the directory candidate still wins.
+[[runtime.paths]]
+id = "exec"
+kind = "directory"
+variables = ["WEBKIT_EXEC_PATH"]
+selection = "first"
+inheritance = "replace"
+candidates = [
+  { base = "package-root", path = "lib/webkit2gtk-4.1" },
+  { base = "package-root", path = "lib/webkit2gtk-4.1/WebKitWebProcess" },
+  { base = "package-root", path = "lib/webkit2gtk-4.1/WebKitNetworkProcess" },
+  { base = "package-root", path = "lib/webkit2gtk-4.1/WebKitGPUProcess" },
+]
+
+[[runtime.paths]]
+id = "injected-bundle"
+kind = "directory"
+variables = ["WEBKIT_INJECTED_BUNDLE_PATH"]
+selection = "first"
+inheritance = "replace"
+candidates = [
+  { base = "package-root", path = "lib/webkit2gtk-4.1/injected-bundle" },
+]
+
+# ICU's stub-data library finds the real tables through ICU_DATA; the
+# set carries the matching icudt*.dat under share/icu. The compiled-in
+# default names the build host's /usr/share/icu, which a musl host does
+# not have.
+[[runtime.paths]]
+id = "icu-data"
+kind = "directory"
+variables = ["ICU_DATA"]
+selection = "first"
+inheritance = "replace"
+candidates = [
+  { base = "package-root", path = "share/icu" },
+]

@@ -53,6 +53,20 @@ if [ -z "$gl_blake3" ]; then
     exit 1
 fi
 
+# The WebKitGTK set the moeka-webkit entrypoints select at launch for
+# PDF and PNG export, fetched and verified like the GL build.
+webkit_set_version=$(toml sets.webkit version)
+webkit_set_url=$(toml sets.webkit url | sed "s/{version}/$webkit_set_version/; s/{arch}/$arch/")
+webkit_set_blake3=$(toml sets.webkit.blake3 "$arch")
+if [ -z "$webkit_set_blake3" ]; then
+    echo "the webkit set for $arch is not pinned yet; fill [sets.webkit.blake3] from webkit v$webkit_set_version" >&2
+    exit 1
+fi
+
+xbps-install -Syu xbps > /dev/null
+xbps-install -Syu > /dev/null
+xbps-install -y curl unzip xkeyboard-config tar zstd patchelf > /dev/null
+
 # lavapipe and the minimal LLVM it links, from the Mesa repository's
 # lvp tarball: the software Vulkan fallback for hosts with no GPU
 # stack at all.
@@ -84,10 +98,6 @@ if [ -f update.pub ]; then
 else
     trust="unsigned = true"
 fi
-
-xbps-install -Syu xbps > /dev/null
-xbps-install -Syu > /dev/null
-xbps-install -y curl unzip xkeyboard-config tar zstd > /dev/null
 
 work=$PWD/build/work
 tree=$work/moeka
@@ -158,7 +168,10 @@ done
 export MOEKA_VERSION=$version
 export GL_URL=$gl_url
 export GL_BLAKE3=$gl_blake3
+export WEBKIT_SET_URL=$webkit_set_url
+export WEBKIT_SET_BLAKE3=$webkit_set_blake3
 cp onelf.toml "$tree/onelf.toml"
+cp webkit.toml "$tree/webkit.toml"
 cat >> "$tree/onelf.toml" <<EOF
 
 [update]

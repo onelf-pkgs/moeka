@@ -14,10 +14,11 @@ describes it; this repository only repacks it.
 
 ## What is different from upstream's archive
 
-- **One file, two commands.** `moeka` is the editor; `moeka-x11` is
+- **One file, four commands.** `moeka` is the editor; `moeka-x11` is
   upstream's "Open with X11 system decorations" launcher, which the
-  desktop entry offers as an action. A symlink named for the command,
-  or `ONELF_ENTRYPOINT`, picks one.
+  desktop entry offers as an action. `moeka-webkit` and
+  `moeka-webkit-x11` are the same two with WebKitGTK for export. A
+  symlink named for the command, or `ONELF_ENTRYPOINT`, picks one.
 - **No compilation.** Upstream ships the built binary in its Linux
   archives; what upstream releases is what this carries, checked
   against the SHA-256 in `package.toml`.
@@ -25,10 +26,18 @@ describes it; this repository only repacks it.
   `libxcb`, `libxkbcommon` and `libxkbcommon-x11`, which upstream
   ships in `lib/` with an `$ORIGIN/lib` RUNPATH; the archive's layout
   carries over unchanged.
-- **Wayland, Vulkan, fontconfig and WebKitGTK stay the host's.** The
-  binary reaches them through dlopen: Wayland and Vulkan for
-  rendering, fontconfig for text, and `libwebkit2gtk-4.1` (or 4.0)
-  only for PDF/PNG export, which reports an error when missing.
+- **Wayland, Vulkan and fontconfig stay the host's.** The binary
+  reaches them through dlopen: Wayland and Vulkan for rendering,
+  fontconfig for text.
+- **WebKitGTK for PDF/PNG export is opt-in.** `moeka-webkit` and
+  `moeka-webkit-x11` fetch the shared
+  [webkit](https://github.com/onelf-pkgs/webkit) set at launch, about
+  100 MB, verified against the pinned BLAKE3. `moeka` and `moeka-x11`
+  use the host's `libwebkit2gtk-4.1` (or 4.0), and export reports an
+  error when it is missing.
+  The two `-webkit` commands need the host's own Vulkan for now: the
+  set carries `libEGL`, which keeps the launch from fetching the
+  gl-vulkan build below.
 - **GL and Vulkan drivers come from the [mesa](https://github.com/onelf-pkgs/mesa)
   gl-vulkan build** on hosts without a usable stack, fetched at launch
   and verified against the pinned BLAKE3.

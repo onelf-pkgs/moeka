@@ -16,7 +16,7 @@ description = "A local-first Markdown editor with live rendering, workspaces, an
 license = "GPL-3.0-or-later"
 homepage = "https://moeka.app"
 working-dir = "inherit"
-exclude = ["onelf.toml"]
+exclude = ["onelf.toml", "webkit.toml"]
 
 [[entrypoint]]
 name = "moeka"
@@ -31,13 +31,41 @@ name = "moeka-x11"
 path = "moeka-x11"
 sets = []
 
+# The PDF and PNG export backends render through WebKitGTK and dlopen
+# libwebkit2gtk-4.1 at runtime. These entrypoints select the
+# shared webkit set, fetched at launch like the GL build, so only
+# launches that might export pay for it. HTML and plain-text export
+# need nothing extra.
+[[entrypoint]]
+name = "moeka-webkit"
+path = "Moeka"
+sets = ["webkit"]
+
+[[entrypoint]]
+name = "moeka-webkit-x11"
+path = "moeka-x11"
+sets = ["webkit"]
+
 [bundle]
 strip = true
+rules = ["webkit.toml"]
 
 # The bundled lavapipe ICD joins the host's drivers last, so a real
 # GPU still wins and the software driver is only the fallback.
+#
+# WebKitGTK's Bubblewrap sandbox cannot work inside a set: the sandboxed
+# WebProcess could never find bwrap on the host's PATH. Upstream's own
+# escape hatch disables it; the WebProcess then renders unsandboxed,
+# which is acceptable for the local documents export renders.
 [env]
 VK_ADD_DRIVER_FILES = "${ONELF_DIR}/share/vulkan-lvp/lvp_icd.json"
+WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS = "1"
+# The set carries libepoxy and the GLVND dispatch libs but no DRI
+# drivers or libGL.so.1, so WebKit's dma-buf renderer probes a GL
+# stack that cannot work and crashes the WebProcess during compositing
+# init. Export renders offscreen anyway; software rasterization is
+# both correct and faster to start here.
+WEBKIT_DISABLE_DMABUF_RENDERER = "1"
 
 [compression]
 level = 22
@@ -48,3 +76,10 @@ payload = "stipple"
 [sysroot]
 platform-url = "${GL_URL}"
 platform-hash = "${GL_BLAKE3}"
+
+# The WebKitGTK set the moeka-webkit entrypoints select for PDF and
+# PNG export, fetched and verified at launch.
+[sysroot.sets.webkit]
+packages = ["webkit"]
+url = "${WEBKIT_SET_URL}"
+blake3 = "${WEBKIT_SET_BLAKE3}"
