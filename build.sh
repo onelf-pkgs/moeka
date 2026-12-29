@@ -3,14 +3,16 @@
 #
 #   moeka-<arch>.onelf
 #
-# Nothing is compiled: upstream's Linux archive already carries the
-# binary, the XCB/XKB libraries it links against and its icon, and the
-# recipe assembles them into one tree. Wayland, Vulkan, fontconfig and
-# the optional WebKitGTK export backend are dlopen'd, so they stay the
-# host's; GL and Vulkan drivers come from the pinned gl-vulkan build
-# at launch on hosts without a usable stack. The bundle updates itself
-# from the latest release, accepting only updates signed with
-# update.pub when the repository has one, and unsigned ones until then.
+# Upstream's Linux archive carries the XCB/XKB libraries, the icon and
+# the license texts, and the recipe assembles them into one tree. The
+# binary is built here from the archive's own commit, because upstream's
+# needs patches/ for PDF and PNG export to work. Wayland, Vulkan, fontconfig and
+# WebKitGTK for export are dlopen'd: the first three stay the host's
+# and the shared webkit set carries the last. GL and Vulkan drivers
+# come from the pinned gl-vulkan build at launch on hosts without a
+# usable stack. The bundle updates itself from the latest release,
+# accepting only updates signed with update.pub when the repository has
+# one, and unsigned ones until then.
 #
 # Usage: build.sh
 #
@@ -53,7 +55,7 @@ if [ -z "$gl_blake3" ]; then
     exit 1
 fi
 
-# The WebKitGTK set the moeka-webkit entrypoints select at launch for
+# The WebKitGTK set the entrypoints select at launch for
 # PDF and PNG export, fetched and verified like the GL build.
 webkit_set_version=$(toml sets.webkit version)
 webkit_set_url=$(toml sets.webkit url | sed "s/{version}/$webkit_set_version/; s/{arch}/$arch/")
@@ -65,7 +67,10 @@ fi
 
 xbps-install -Syu xbps > /dev/null
 xbps-install -Syu > /dev/null
-xbps-install -y curl unzip xkeyboard-config tar zstd patchelf > /dev/null
+xbps-install -y curl unzip xkeyboard-config tar zstd patchelf \
+    shared-mime-info python3 git patch rust cargo clang cmake pkg-config \
+    fontconfig-devel openssl-devel alsa-lib-devel wayland-devel \
+    libxcb-devel libxkbcommon-devel libxkbcommon-x11 > /dev/null
 
 # lavapipe and the minimal LLVM it links, from the Mesa repository's
 # lvp tarball: the software Vulkan fallback for hosts with no GPU
@@ -99,7 +104,8 @@ else
     trust="unsigned = true"
 fi
 
-work=$PWD/build/work
+root=$PWD
+work=$root/build/work
 tree=$work/moeka
 file=build/src/Moeka-linux-$zip_suffix.zip
 if [ ! -f "$file" ]; then
@@ -116,11 +122,49 @@ unzip -q "$file" -d "$work"
 pkg=$work/Moeka-linux-$zip_suffix
 
 # The archive's own layout carries over: the binary finds its lib/
-# through the $ORIGIN/lib RUNPATH upstream set, and the license texts
+# through an $ORIGIN/lib RUNPATH, and the license texts
 # and icon ship beside it. The install/uninstall scripts go: onelf's
 # integrate does that job.
-mv "$pkg/Moeka" "$pkg/lib" "$pkg/LICENSE" "$pkg/THIRD_PARTY_NOTICES.md" \
+mv "$pkg/lib" "$pkg/LICENSE" "$pkg/THIRD_PARTY_NOTICES.md" \
     "$pkg/README.txt" "$pkg/licenses" "$tree/"
+
+# Upstream's optimized build never sees the export page load, which the
+# patch fixes. When it stops applying, check whether the archive's own
+# binary can be used again. The servers for SSH workspaces come out of
+# that binary, and their manifest names the commit to build.
+commit=$(python3 -I - "$pkg/Moeka" "$work/servers.mrb" <<'EOF'
+import json, sys
+data = open(sys.argv[1], "rb").read()
+start = data.index(b'{"build":{"server_version"') - 12
+body = start + 12 + int.from_bytes(data[start + 8:start + 12], "little")
+manifest = json.loads(data[start + 12:body])
+end = body + sum(p["compressed_bytes"] for p in manifest["payloads"])
+open(sys.argv[2], "wb").write(data[start:end])
+print(manifest["build"]["source_sha"])
+EOF
+)
+src=$work/src
+git -c advice.detachedHead=false clone -q --depth 1 --branch "v$version" \
+    https://github.com/MoekaProject/moeka "$src"
+[ "$(git -C "$src" rev-parse HEAD)" = "$commit" ] || {
+    echo "tag v$version is not the commit upstream's binary was built from" >&2
+    exit 1
+}
+patch -d "$src" -p1 < patches/export-state.patch
+(
+    cd "$src"
+    MOEKA_REMOTE_BUNDLE=$work/servers.mrb MOEKA_REQUIRE_REMOTE_BUNDLE=1 \
+        CARGO_TARGET_DIR=$root/build/target CARGO_INCREMENTAL=0 \
+        cargo build --release --locked
+)
+cp build/target/release/moeka "$tree/Moeka"
+patchelf --set-rpath '$ORIGIN/lib' "$tree/Moeka"
+
+# WebKitGTK takes a local page's type from the MIME database, and a host
+# without one would have the export render the page's source.
+mkdir -p "$tree/share/mime"
+cp /usr/share/mime/mime.cache "$tree/share/mime/"
+
 cp desktop/moeka.desktop "$tree/.onelf/desktop/moeka.desktop"
 cp "$pkg/app.moeka.moeka.png" "$tree/.onelf/icons/default.png"
 
@@ -151,6 +195,12 @@ lvp_dir=$work/lvp
 mkdir -p "$lvp_dir"
 tar --zstd -xf "$lvp_file" -C "$lvp_dir"
 cp -a "$lvp_dir/lib/." "$tree/lib/"
+# Moeka draws only with Vulkan but opens its loader by name, which the
+# launch cannot see: a host with libGL and no libvulkan would pass for
+# a usable stack and the pinned GL build would not be fetched. The
+# driver names the loader for every entrypoint instead. Nothing but
+# the loader opens the driver, so it is always loaded by then.
+patchelf --add-needed libvulkan.so.1 "$tree/lib/libvulkan_lvp.so"
 mkdir -p "$tree/share/vulkan-lvp"
 cp "$lvp_dir/share/vulkan/icd.d/lvp_icd.json" "$tree/share/vulkan-lvp/lvp_icd.json"
 

@@ -1,6 +1,6 @@
 # Moeka for onelf: the local-first Markdown editor packed as one file
-# per architecture, carrying upstream's Linux archive: the binary, the
-# XCB/XKB libraries it links against and its icon. GL and Vulkan come
+# per architecture, carrying upstream's Linux archive, with the binary
+# rebuilt from the same commit so that patches/ apply. GL and Vulkan come
 # from the pinned gl-vulkan build at launch on hosts without a usable
 # stack of their own.
 #
@@ -9,7 +9,7 @@
 # hand when the recipe changes and the sources do not. Releases are
 # tagged v<moeka version>-<release>.
 name = "moeka"
-release = 6
+release = 7
 arches = ["x86_64", "aarch64"]
 self-update = true
 
@@ -56,7 +56,7 @@ url = "https://github.com/onelf-pkgs/mesa/releases/download/v{version}/lvp-aarch
 sha256 = "2eeffd06ac69b7acedd6169ced647d0a6168199b350bb9618453421d219b1dc4"
 upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
 
-# The WebKitGTK set the moeka-webkit entrypoints fetch at launch for
+# The WebKitGTK set the entrypoints fetch at launch for
 # PDF and PNG export, pinned by the BLAKE3 of each architecture's
 # build. Bump the three together.
 [sets.webkit]

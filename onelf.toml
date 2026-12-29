@@ -5,9 +5,10 @@
 #
 # Moeka is a GPUI application: it links only the XCB/XKB libraries
 # upstream bundles in lib/, and reaches Wayland, Vulkan, fontconfig and
-# the optional WebKitGTK export backend through dlopen, so the host
-# provides them. On hosts without a usable GL or Vulkan stack the
-# pinned gl-vulkan build is fetched at launch instead.
+# WebKitGTK for export through dlopen. The host provides the first
+# three and the shared webkit set the last. On hosts without a usable
+# GL or Vulkan stack the pinned gl-vulkan build is fetched at launch
+# instead.
 [package]
 name = "moeka"
 command = "Moeka"
@@ -22,27 +23,12 @@ exclude = ["onelf.toml", "webkit.toml"]
 name = "moeka"
 path = "Moeka"
 default = true
-sets = []
+sets = ["webkit"]
 
 # Upstream's "Open with X11 system decorations" launcher: GNOME/KDE draw
 # the window through XWayland instead of the client's own decorations.
 [[entrypoint]]
 name = "moeka-x11"
-path = "moeka-x11"
-sets = []
-
-# The PDF and PNG export backends render through WebKitGTK and dlopen
-# libwebkit2gtk-4.1 at runtime. These entrypoints select the
-# shared webkit set, fetched at launch like the GL build, so only
-# launches that might export pay for it. HTML and plain-text export
-# need nothing extra.
-[[entrypoint]]
-name = "moeka-webkit"
-path = "Moeka"
-sets = ["webkit"]
-
-[[entrypoint]]
-name = "moeka-webkit-x11"
 path = "moeka-x11"
 sets = ["webkit"]
 
@@ -77,8 +63,8 @@ payload = "stipple"
 platform-url = "${GL_URL}"
 platform-hash = "${GL_BLAKE3}"
 
-# The WebKitGTK set the moeka-webkit entrypoints select for PDF and
-# PNG export, fetched and verified at launch.
+# PDF and PNG export render through WebKitGTK, which Moeka opens by
+# name. Both entrypoints select this set, fetched and verified at launch.
 [sysroot.sets.webkit]
 packages = ["webkit"]
 url = "${WEBKIT_SET_URL}"

@@ -1,5 +1,5 @@
 # Runtime rule for the shared webkit set, for entrypoints that select
-# it (Moeka's moeka-webkit variants, for PDF and PNG export).
+# it (both of Moeka's, for PDF and PNG export).
 #
 # WebKitGTK is not one library: libwebkit2gtk-4.1 spawns the
 # WebKitWebProcess/WebKitNetworkProcess/WebKitGPUProcess helpers and
