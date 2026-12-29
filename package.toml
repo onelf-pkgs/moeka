@@ -9,7 +9,7 @@
 # hand when the recipe changes and the sources do not. Releases are
 # tagged v<moeka version>-<release>.
 name = "moeka"
-release = 5
+release = 6
 arches = ["x86_64", "aarch64"]
 self-update = true
 
@@ -60,9 +60,9 @@ upstream = { github = "onelf-pkgs/mesa", tag = "^v([0-9.]+-[0-9]+)$" }
 # PDF and PNG export, pinned by the BLAKE3 of each architecture's
 # build. Bump the three together.
 [sets.webkit]
-version = "2.54.6-1"
+version = "2.54.6-2"
 url = "https://github.com/onelf-pkgs/webkit/releases/download/v{version}/webkit-{arch}.onelf"
 
 [sets.webkit.blake3]
-x86_64 = "6f964fd6773df97f09bf298e79c7316bf8d5de1bace9d9b4f14175eba567b9d6"
-aarch64 = "30c9324bb0e6efbd881c3e295ee3a15abbe1ee4ee8ab93a9d06f5fcbb263eea3"
+x86_64 = "711963aca129e62e69fdc7b04a422c067e7bc461e8ee7b6f6e14dec51875cebc"
+aarch64 = "df697cb524d8f876118f3d97a1ba8c56e9e35d3df1304e24f8427ac200f4834e"

@@ -32,12 +32,9 @@ describes it; this repository only repacks it.
 - **WebKitGTK for PDF/PNG export is opt-in.** `moeka-webkit` and
   `moeka-webkit-x11` fetch the shared
   [webkit](https://github.com/onelf-pkgs/webkit) set at launch, about
-  100 MB, verified against the pinned BLAKE3. `moeka` and `moeka-x11`
+  80 MB, verified against the pinned BLAKE3. `moeka` and `moeka-x11`
   use the host's `libwebkit2gtk-4.1` (or 4.0), and export reports an
   error when it is missing.
-  The two `-webkit` commands need the host's own Vulkan for now: the
-  set carries `libEGL`, which keeps the launch from fetching the
-  gl-vulkan build below.
 - **GL and Vulkan drivers come from the [mesa](https://github.com/onelf-pkgs/mesa)
   gl-vulkan build** on hosts without a usable stack, fetched at launch
   and verified against the pinned BLAKE3.

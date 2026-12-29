@@ -60,11 +60,11 @@ rules = ["webkit.toml"]
 [env]
 VK_ADD_DRIVER_FILES = "${ONELF_DIR}/share/vulkan-lvp/lvp_icd.json"
 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS = "1"
-# The set carries libepoxy and the GLVND dispatch libs but no DRI
-# drivers or libGL.so.1, so WebKit's dma-buf renderer probes a GL
-# stack that cannot work and crashes the WebProcess during compositing
-# init. Export renders offscreen anyway; software rasterization is
-# both correct and faster to start here.
+# The set carries no GL libraries, so WebKit's dma-buf renderer would
+# depend on whatever stack the launch finds, and it crashes the
+# WebProcess during compositing init when that stack cannot work.
+# Export renders offscreen anyway; software rasterization is both
+# correct and faster to start here.
 WEBKIT_DISABLE_DMABUF_RENDERER = "1"
 
 [compression]
